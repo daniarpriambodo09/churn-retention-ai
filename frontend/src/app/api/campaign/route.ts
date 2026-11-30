@@ -3,13 +3,51 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { runRetentionMultiAgent } from '@/lib/agents';
 
+const customPolicySchema = z
+    .object({
+        new_max_discount: z.number().min(0).max(80).optional(),
+        new_duration_months: z.number().int().min(1).max(24).optional(),
+        mid_max_discount: z.number().min(0).max(80).optional(),
+        mid_duration_months: z.number().int().min(1).max(24).optional(),
+        mid_require_annual_contract: z.boolean().optional(),
+        loyal_max_discount: z.number().min(0).max(80).optional(),
+        loyal_duration_months: z.number().int().min(1).max(24).optional(),
+    })
+    .optional();
+
+const simulatedCustomerSchema = z
+    .object({
+        id: z.string().trim().min(1).max(50).default('SIM-PROFILE'),
+        tenure_months: z.number().int().min(1).max(120),
+        monthly_charges: z.number().min(1).max(500),
+        contract: z.enum(['Month-to-month', 'One year', 'Two year']),
+        internet_service: z.enum(['Fiber optic', 'DSL', 'No']),
+        tech_support: z.enum(['Yes', 'No']),
+        churn_probability: z.number().min(0).max(1),
+        risk_level: z.enum(['HIGH', 'MEDIUM', 'LOW']).optional(),
+        shap_drivers: z
+            .array(
+                z.object({
+                    feature: z.string(),
+                    value: z.union([z.string(), z.number()]),
+                    shap_impact: z.number(),
+                })
+            )
+            .optional(),
+    })
+    .optional();
+
 const postSchema = z.object({
     customer_id: z.string().trim().min(1).max(50),
+    simulated_customer: simulatedCustomerSchema,
+    custom_policy: customPolicySchema,
 });
 
 const patchSchema = z.object({
     customer_id: z.string().trim().min(1).max(50),
     status: z.enum(['APPROVED', 'PENDING_REVIEW']),
+    email_subject: z.string().trim().min(1).max(300).optional(),
+    email_body: z.string().trim().min(1).max(10000).optional(),
 });
 
 const RATE_LIMIT_WINDOW_MS = 60_000;
@@ -41,7 +79,7 @@ function isRateLimited(ip: string): boolean {
     return false;
 }
 
-// POST: Jalankan Multi-Agent untuk membuat draf retensi
+// POST: Jalankan Multi-Agent untuk membuat draf retensi (real atau simulated)
 export async function POST(request: Request) {
     try {
         const clientIp = getClientIp(request);
@@ -55,13 +93,6 @@ export async function POST(request: Request) {
             );
         }
 
-        if (!process.env.DATABASE_URL) {
-            return NextResponse.json(
-                { error: 'DATABASE_URL belum dikonfigurasi di frontend/.env.local' },
-                { status: 500 }
-            );
-        }
-
         const body = await request.json();
         const parsed = postSchema.safeParse(body);
         if (!parsed.success) {
@@ -71,16 +102,28 @@ export async function POST(request: Request) {
             );
         }
 
-        const { customer_id } = parsed.data;
-        const sql = neon(process.env.DATABASE_URL);
+        const { customer_id, simulated_customer, custom_policy } = parsed.data;
 
+        if (simulated_customer) {
+            const result = await runRetentionMultiAgent(simulated_customer, custom_policy);
+            return NextResponse.json({ success: true, result, is_simulated: true });
+        }
+
+        if (!process.env.DATABASE_URL) {
+            return NextResponse.json(
+                { error: 'DATABASE_URL belum dikonfigurasi di frontend/.env.local' },
+                { status: 500 }
+            );
+        }
+
+        const sql = neon(process.env.DATABASE_URL);
         const customers = await sql`SELECT * FROM customers WHERE id = ${customer_id}`;
         if (customers.length === 0) {
             return NextResponse.json({ error: 'Pelanggan tidak ditemukan' }, { status: 404 });
         }
 
         const customer = customers[0];
-        const result = await runRetentionMultiAgent(customer);
+        const result = await runRetentionMultiAgent(customer, custom_policy);
 
         await sql`
       INSERT INTO retention_campaigns (
@@ -109,7 +152,7 @@ export async function POST(request: Request) {
     }
 }
 
-// PATCH: Human-in-the-Loop Approve
+// PATCH: Human-in-the-Loop Approve & optional manual draft edits
 export async function PATCH(request: Request) {
     try {
         if (!process.env.DATABASE_URL) {
@@ -131,14 +174,24 @@ export async function PATCH(request: Request) {
             );
         }
 
-        const { customer_id, status } = parsed.data;
+        const { customer_id, status, email_subject, email_body } = parsed.data;
         const sql = neon(process.env.DATABASE_URL);
 
-        await sql`
-      UPDATE retention_campaigns
-      SET status = ${status}
-      WHERE customer_id = ${customer_id};
-    `;
+        if (email_subject !== undefined && email_body !== undefined) {
+            await sql`
+        UPDATE retention_campaigns
+        SET status = ${status},
+            email_subject = ${email_subject},
+            email_body = ${email_body}
+        WHERE customer_id = ${customer_id};
+      `;
+        } else {
+            await sql`
+        UPDATE retention_campaigns
+        SET status = ${status}
+        WHERE customer_id = ${customer_id};
+      `;
+        }
 
         return NextResponse.json({ success: true });
     } catch (error: unknown) {
