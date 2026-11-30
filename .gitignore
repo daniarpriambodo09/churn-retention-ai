@@ -1,0 +1,10 @@
+# Lingkungan Python & Rahasia (Wajib di-ignore)
+venv/
+.env
+__pycache__/
+*.pyc
+
+# Node / Next.js
+node_modules/
+.next/
+.env.local

@@ -1,0 +1,292 @@
+[
+  {
+    "customer_id": "2754-SDJRD",
+    "churn_probability": 0.9499,
+    "risk_level": "HIGH",
+    "profile": {
+      "tenure_months": 8,
+      "contract": "Month-to-month",
+      "monthly_charges": 100.15,
+      "internet_service": "Fiber optic",
+      "tech_support": "Yes"
+    },
+    "top_churn_drivers": [
+      {
+        "feature": "Contract",
+        "value": "Month-to-month",
+        "shap_impact": 1.105
+      },
+      {
+        "feature": "MonthlyCharges",
+        "value": "100.15",
+        "shap_impact": 0.683
+      },
+      {
+        "feature": "tenure",
+        "value": "8",
+        "shap_impact": 0.58
+      }
+    ]
+  },
+  {
+    "customer_id": "4686-UXDML",
+    "churn_probability": 0.8071,
+    "risk_level": "HIGH",
+    "profile": {
+      "tenure_months": 21,
+      "contract": "Month-to-month",
+      "monthly_charges": 99.85,
+      "internet_service": "Fiber optic",
+      "tech_support": "No"
+    },
+    "top_churn_drivers": [
+      {
+        "feature": "Contract",
+        "value": "Month-to-month",
+        "shap_impact": 1.035
+      },
+      {
+        "feature": "MonthlyCharges",
+        "value": "99.85",
+        "shap_impact": 0.531
+      },
+      {
+        "feature": "InternetService",
+        "value": "Fiber optic",
+        "shap_impact": 0.311
+      }
+    ]
+  },
+  {
+    "customer_id": "4706-AXVKM",
+    "churn_probability": 0.8984,
+    "risk_level": "HIGH",
+    "profile": {
+      "tenure_months": 11,
+      "contract": "Month-to-month",
+      "monthly_charges": 84.8,
+      "internet_service": "Fiber optic",
+      "tech_support": "No"
+    },
+    "top_churn_drivers": [
+      {
+        "feature": "Contract",
+        "value": "Month-to-month",
+        "shap_impact": 1.043
+      },
+      {
+        "feature": "InternetService",
+        "value": "Fiber optic",
+        "shap_impact": 0.345
+      },
+      {
+        "feature": "OnlineSecurity",
+        "value": "No",
+        "shap_impact": 0.331
+      }
+    ]
+  },
+  {
+    "customer_id": "1379-FRVEB",
+    "churn_probability": 0.8369,
+    "risk_level": "HIGH",
+    "profile": {
+      "tenure_months": 15,
+      "contract": "Month-to-month",
+      "monthly_charges": 91.0,
+      "internet_service": "Fiber optic",
+      "tech_support": "No"
+    },
+    "top_churn_drivers": [
+      {
+        "feature": "Contract",
+        "value": "Month-to-month",
+        "shap_impact": 1.058
+      },
+      {
+        "feature": "InternetService",
+        "value": "Fiber optic",
+        "shap_impact": 0.356
+      },
+      {
+        "feature": "PaymentMethod",
+        "value": "Electronic check",
+        "shap_impact": 0.309
+      }
+    ]
+  },
+  {
+    "customer_id": "7235-NXZCP",
+    "churn_probability": 0.8589,
+    "risk_level": "HIGH",
+    "profile": {
+      "tenure_months": 2,
+      "contract": "Month-to-month",
+      "monthly_charges": 74.85,
+      "internet_service": "Fiber optic",
+      "tech_support": "No"
+    },
+    "top_churn_drivers": [
+      {
+        "feature": "Contract",
+        "value": "Month-to-month",
+        "shap_impact": 1.113
+      },
+      {
+        "feature": "tenure",
+        "value": "2",
+        "shap_impact": 0.936
+      },
+      {
+        "feature": "OnlineSecurity",
+        "value": "No",
+        "shap_impact": 0.363
+      }
+    ]
+  },
+  {
+    "customer_id": "0871-URUWO",
+    "churn_probability": 0.83,
+    "risk_level": "HIGH",
+    "profile": {
+      "tenure_months": 13,
+      "contract": "Month-to-month",
+      "monthly_charges": 102.25,
+      "internet_service": "Fiber optic",
+      "tech_support": "No"
+    },
+    "top_churn_drivers": [
+      {
+        "feature": "Contract",
+        "value": "Month-to-month",
+        "shap_impact": 1.039
+      },
+      {
+        "feature": "MonthlyCharges",
+        "value": "102.25",
+        "shap_impact": 0.444
+      },
+      {
+        "feature": "InternetService",
+        "value": "Fiber optic",
+        "shap_impact": 0.365
+      }
+    ]
+  },
+  {
+    "customer_id": "9611-CTWIH",
+    "churn_probability": 0.8576,
+    "risk_level": "HIGH",
+    "profile": {
+      "tenure_months": 3,
+      "contract": "Month-to-month",
+      "monthly_charges": 89.45,
+      "internet_service": "Fiber optic",
+      "tech_support": "No"
+    },
+    "top_churn_drivers": [
+      {
+        "feature": "Contract",
+        "value": "Month-to-month",
+        "shap_impact": 1.052
+      },
+      {
+        "feature": "tenure",
+        "value": "3",
+        "shap_impact": 0.706
+      },
+      {
+        "feature": "OnlineSecurity",
+        "value": "No",
+        "shap_impact": 0.38
+      }
+    ]
+  },
+  {
+    "customer_id": "2034-GDRCN",
+    "churn_probability": 0.8962,
+    "risk_level": "HIGH",
+    "profile": {
+      "tenure_months": 2,
+      "contract": "Month-to-month",
+      "monthly_charges": 90.4,
+      "internet_service": "Fiber optic",
+      "tech_support": "No"
+    },
+    "top_churn_drivers": [
+      {
+        "feature": "Contract",
+        "value": "Month-to-month",
+        "shap_impact": 1.072
+      },
+      {
+        "feature": "tenure",
+        "value": "2",
+        "shap_impact": 0.852
+      },
+      {
+        "feature": "OnlineSecurity",
+        "value": "No",
+        "shap_impact": 0.385
+      }
+    ]
+  },
+  {
+    "customer_id": "4415-IJZTP",
+    "churn_probability": 0.9404,
+    "risk_level": "HIGH",
+    "profile": {
+      "tenure_months": 1,
+      "contract": "Month-to-month",
+      "monthly_charges": 74.5,
+      "internet_service": "Fiber optic",
+      "tech_support": "No"
+    },
+    "top_churn_drivers": [
+      {
+        "feature": "Contract",
+        "value": "Month-to-month",
+        "shap_impact": 1.206
+      },
+      {
+        "feature": "tenure",
+        "value": "1",
+        "shap_impact": 1.038
+      },
+      {
+        "feature": "OnlineSecurity",
+        "value": "No",
+        "shap_impact": 0.355
+      }
+    ]
+  },
+  {
+    "customer_id": "4927-WWOOZ",
+    "churn_probability": 0.941,
+    "risk_level": "HIGH",
+    "profile": {
+      "tenure_months": 2,
+      "contract": "Month-to-month",
+      "monthly_charges": 91.45,
+      "internet_service": "Fiber optic",
+      "tech_support": "No"
+    },
+    "top_churn_drivers": [
+      {
+        "feature": "Contract",
+        "value": "Month-to-month",
+        "shap_impact": 1.154
+      },
+      {
+        "feature": "tenure",
+        "value": "2",
+        "shap_impact": 0.964
+      },
+      {
+        "feature": "OnlineSecurity",
+        "value": "No",
+        "shap_impact": 0.373
+      }
+    ]
+  }
+]
