@@ -23,15 +23,23 @@ export interface CampaignDraft {
     email_body: string;
 }
 
+export interface AuditChecklistItem {
+    rule: string;
+    passed: boolean;
+    detail: string;
+}
+
 export interface AuditResult {
     is_approved: boolean;
     violation_notes: string;
+    checklist?: AuditChecklistItem[];
 }
 
-export async function runRetentionMultiAgent(customerData: any) {
+export async function runRetentionMultiAgent(customerData: Record<string, unknown>) {
     let revisionCount = 0;
     let isApproved = false;
     let auditNotes = '';
+    let auditChecklist: AuditChecklistItem[] = [];
     let currentDraft: CampaignDraft = {
         offer_summary: '',
         email_subject: '',
@@ -86,7 +94,14 @@ Periksa ketat:
 3. Apakah menawarkan TechSupport gratis padahal tech_support sudah "Yes"?
 4. Apakah email membocorkan kata "SHAP", "skor risiko", "algoritma", memakai mata uang Rupiah, atau memakai placeholder kurung siku []?
 
-Kembalikan HANYA objek JSON valid dengan key: "is_approved" (boolean) dan "violation_notes" (string).`;
+Kembalikan HANYA objek JSON valid dengan key:
+- "is_approved" (boolean)
+- "violation_notes" (string, ringkasan audit singkat)
+- "checklist" (array berisi 4 objek pemeriksaan dengan key "rule", "passed" (boolean), dan "detail" (string)), mencakup:
+  1. "Batas Diskon Tenure"
+  2. "Syarat Komitmen Kontrak"
+  3. "Anti-Redundansi Add-on"
+  4. "Keamanan Istilah Internal"`;
 
         const auditRes = await groq.chat.completions.create({
             model: 'openai/gpt-oss-120b',
@@ -98,6 +113,7 @@ Kembalikan HANYA objek JSON valid dengan key: "is_approved" (boolean) dan "viola
         const audit: AuditResult = JSON.parse(auditRes.choices[0]?.message?.content || '{}');
         isApproved = Boolean(audit.is_approved);
         auditNotes = audit.violation_notes || 'Lolos semua aturan';
+        auditChecklist = Array.isArray(audit.checklist) ? audit.checklist : [];
     }
 
     return {
@@ -105,5 +121,6 @@ Kembalikan HANYA objek JSON valid dengan key: "is_approved" (boolean) dan "viola
         revision_count: revisionCount,
         is_approved: isApproved,
         compliance_notes: auditNotes,
+        checklist: auditChecklist,
     };
 }

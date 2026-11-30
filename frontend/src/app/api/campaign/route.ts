@@ -1,10 +1,60 @@
 import { neon } from '@neondatabase/serverless';
 import { NextResponse } from 'next/server';
+import { z } from 'zod';
 import { runRetentionMultiAgent } from '@/lib/agents';
+
+const postSchema = z.object({
+    customer_id: z.string().trim().min(1).max(50),
+});
+
+const patchSchema = z.object({
+    customer_id: z.string().trim().min(1).max(50),
+    status: z.enum(['APPROVED', 'PENDING_REVIEW']),
+});
+
+const RATE_LIMIT_WINDOW_MS = 60_000;
+const RATE_LIMIT_MAX_REQUESTS = 5;
+const ipRequestTimestamps = new Map<string, number[]>();
+
+function getClientIp(request: Request): string {
+    const forwardedFor = request.headers.get('x-forwarded-for');
+    if (forwardedFor) {
+        const firstIp = forwardedFor.split(',')[0]?.trim();
+        if (firstIp) return firstIp;
+    }
+    return request.headers.get('x-real-ip')?.trim() || 'unknown';
+}
+
+function isRateLimited(ip: string): boolean {
+    const now = Date.now();
+    const recent = (ipRequestTimestamps.get(ip) ?? []).filter(
+        (ts) => now - ts < RATE_LIMIT_WINDOW_MS
+    );
+
+    if (recent.length >= RATE_LIMIT_MAX_REQUESTS) {
+        ipRequestTimestamps.set(ip, recent);
+        return true;
+    }
+
+    recent.push(now);
+    ipRequestTimestamps.set(ip, recent);
+    return false;
+}
 
 // POST: Jalankan Multi-Agent untuk membuat draf retensi
 export async function POST(request: Request) {
     try {
+        const clientIp = getClientIp(request);
+        if (isRateLimited(clientIp)) {
+            return NextResponse.json(
+                {
+                    error:
+                        'Batas percobaan tercapai. Silakan tunggu 1 menit sebelum menjalankan agen kembali.',
+                },
+                { status: 429 }
+            );
+        }
+
         if (!process.env.DATABASE_URL) {
             return NextResponse.json(
                 { error: 'DATABASE_URL belum dikonfigurasi di frontend/.env.local' },
@@ -12,7 +62,16 @@ export async function POST(request: Request) {
             );
         }
 
-        const { customer_id } = await request.json();
+        const body = await request.json();
+        const parsed = postSchema.safeParse(body);
+        if (!parsed.success) {
+            return NextResponse.json(
+                { error: 'Input tidak valid: customer_id wajib diisi (1-50 karakter).' },
+                { status: 400 }
+            );
+        }
+
+        const { customer_id } = parsed.data;
         const sql = neon(process.env.DATABASE_URL);
 
         const customers = await sql`SELECT * FROM customers WHERE id = ${customer_id}`;
@@ -60,7 +119,19 @@ export async function PATCH(request: Request) {
             );
         }
 
-        const { customer_id, status } = await request.json();
+        const body = await request.json();
+        const parsed = patchSchema.safeParse(body);
+        if (!parsed.success) {
+            return NextResponse.json(
+                {
+                    error:
+                        'Input tidak valid: customer_id (1-50 karakter) dan status (APPROVED | PENDING_REVIEW) wajib sesuai.',
+                },
+                { status: 400 }
+            );
+        }
+
+        const { customer_id, status } = parsed.data;
         const sql = neon(process.env.DATABASE_URL);
 
         await sql`
